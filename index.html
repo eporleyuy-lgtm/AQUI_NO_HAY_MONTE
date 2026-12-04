@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AQUÍ NO HAY MONTE — Ernesto Medeiros</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-wood: #2b1d14;
+      --paper: #faf4e8;
+      --ink: #2c2119;
+      --ink-soft: #5c4839;
+      --accent: #b8562b;
+      --gold: #d9a043;
+      --shadow-book: 0 25px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 25%, #4a3323 0%, #24170f 75%, #170e09 100%);
+      color: var(--ink);
+      font-family: 'Lora', Georgia, serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    header.topbar {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #f3e6d0;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    header.topbar h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.05rem, 2.2vw, 1.45rem);
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: #f7ebd7;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+
+    .page-indicator {
+      font-size: 0.88rem;
+      background: rgba(255, 248, 235, 0.12);
+      border: 1px solid rgba(255, 248, 235, 0.22);
+      padding: 5px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    /* Escenario 3D del libro (Escritorio / Tablet horizontal) */
+    .book-stage {
+      width: 100%;
+      max-width: 1120px;
+      perspective: 2200px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .book {
+      position: relative;
+      width: 100%;
+      height: min(76vh, 690px);
+      min-height: 500px;
+      background: #6c462b;
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: var(--shadow-book), inset 0 0 0 2px rgba(255, 225, 185, 0.18);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+
+    .book::after {
+      content: "";
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      left: 50%;
+      width: 34px;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        90deg,
+        rgba(0,0,0,0) 0%,
+        rgba(38, 22, 12, 0.14) 35%,
+        rgba(20, 10, 4, 0.36) 50%,
+        rgba(38, 22, 12, 0.14) 65%,
+        rgba(0,0,0,0) 100%
+      );
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .page {
+      position: relative;
+      height: 100%;
+      background: var(--paper);
+      background-image:
+        radial-gradient(rgba(160, 125, 85, 0.08) 1px, transparent 0),
+        linear-gradient(180deg, #fcf7ee 0%, #f5ecdc 100%);
+      background-size: 18px 18px, 100% 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-left {
+      border-radius: 8px 0 0 8px;
+      box-shadow:
+        inset -12px 0 24px rgba(65, 42, 24, 0.12),
+        -4px 0 0 #e6d8c0,
+        -8px 0 0 #d8c7aa;
+      padding: 22px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .page-right {
+      border-radius: 0 8px 8px 0;
+      box-shadow:
+        inset 12px 0 24px rgba(65, 42, 24, 0.12),
+        4px 0 0 #e6d8c0,
+        8px 0 0 #d8c7aa;
+      padding: 32px 36px 26px 38px;
+      justify-content: space-between;
+    }
+
+    .illustration-frame {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #e9dcc7;
+      box-shadow:
+        0 10px 26px rgba(44, 28, 16, 0.25),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .illustration-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease, opacity 0.35s ease;
+    }
+
+    .illustration-frame:hover img {
+      transform: scale(1.018);
+    }
+
+    /* Portada */
+    .cover-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      height: 100%;
+      border: 2px solid rgba(184, 86, 43, 0.25);
+      border-radius: 8px;
+      padding: 28px;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.65), rgba(242,229,207,0.35));
+    }
+
+    .cover-badge {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .cover-title {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.9rem, 3.6vw, 3.1rem);
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .cover-author {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+      color: var(--ink-soft);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .cover-divider {
+      width: 72px;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 2px;
+      margin: 10px auto 18px;
+    }
+
+    .cover-hint {
+      font-size: 1rem;
+      color: var(--ink-soft);
+      max-width: 310px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .btn-start {
+      background: var(--accent);
+      color: #fffaf2;
+      border: none;
+      padding: 13px 28px;
+      font-family: 'Fraunces', serif;
+      font-size: 1.05rem;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(184, 86, 43, 0.35);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-start:hover {
+      background: #9f461f;
+      transform: translateY(-2px);
+    }
+
+    /* Texto */
+    .story-scroll {
+      overflow-y: auto;
+      padding-right: 10px;
+      max-height: calc(100% - 34px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+    }
+
+    .story-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .story-scroll::-webkit-scrollbar-thumb {
+      background: rgba(130, 100, 72, 0.3);
+      border-radius: 4px;
+    }
+
+    .story-scroll p {
+      font-size: clamp(0.98rem, 1.25vw, 1.12rem);
+      line-height: 1.65;
+      color: var(--ink);
+      text-align: left;
+    }
+
+    .story-scroll p.dialogue {
+      padding-left: 12px;
+      border-left: 2.5px solid rgba(184, 86, 43, 0.42);
+      color: #231811;
+    }
+
+    .page-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      border-top: 1px solid rgba(92, 72, 57, 0.16);
+      padding-top: 8px;
+      margin-top: 10px;
+    }
+
+    /* Efecto de hoja pasando */
+    .flip-overlay {
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      width: calc(50% - 10px);
+      background: linear-gradient(90deg, #f3e7d1 0%, #fcf7ee 50%, #e7d7bc 100%);
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.35);
+    }
+
+    .flip-next {
+      right: 10px;
+      border-radius: 0 8px 8px 0;
+      transform-origin: left center;
+      animation: pageTurnNext 0.55s cubic-bezier(0.45, 0.05, 0.25, 1) forwards;
+    }
+
+    .flip-prev {
+      left: 10px;
+      border-radius: 8px 0 0 8px;
+      transform-origin: right center;
+      animation: pageTurnPrev 0.55s cubic-bezier(0.45, 0.05, 0.25, 1) forwards;
+    }
+
+    @keyframes pageTurnNext {
+      0% { opacity: 0.95; transform: rotateY(0deg); }
+      50% { opacity: 1; transform: rotateY(-95deg); }
+      100% { opacity: 0; transform: rotateY(-180deg); }
+    }
+
+    @keyframes pageTurnPrev {
+      0% { opacity: 0.95; transform: rotateY(0deg); }
+      50% { opacity: 1; transform: rotateY(95deg); }
+      100% { opacity: 0; transform: rotateY(180deg); }
+    }
+
+    /* Controles inferiores */
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      max-width: 1120px;
+    }
+
+    .nav-btn {
+      background: rgba(250, 244, 232, 0.96);
+      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-family: 'Fraunces', serif;
+      font-size: 0.98rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(250, 244, 232, 0.28);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dot.active {
+      background: var(--gold);
+      transform: scale(1.3);
+    }
+
+    /* Optimización dedicada para celulares en vertical */
+    @media (max-width: 840px) {
+      body {
+        justify-content: flex-start;
+        padding: 12px 10px 24px;
+      }
+
+      .book {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        min-height: unset;
+        padding: 7px;
+        border-radius: 12px;
+      }
+
+      .book::after,
+      .flip-overlay {
+        display: none;
+      }
+
+      .page {
+        height: auto;
+        overflow: visible;
+      }
+
+      .page-left {
+        border-radius: 8px 8px 0 0;
+        padding: 12px 12px 8px;
+        box-shadow: none;
+      }
+
+      .illustration-frame {
+        aspect-ratio: 3 / 4;
+        max-height: 54vh;
+        width: auto;
+        max-width: 100%;
+        margin: 0 auto;
+        background: transparent;
+        box-shadow: 0 6px 18px rgba(44, 28, 16, 0.2);
+      }
+
+      .illustration-frame img {
+        object-fit: contain;
+        border-radius: 8px;
+      }
+
+      .page-right {
+        border-radius: 0 0 8px 8px;
+        padding: 16px 18px 16px;
+        box-shadow: inset 0 8px 14px -10px rgba(65, 42, 24, 0.25);
+      }
+
+      .cover-right {
+        padding: 20px 16px;
+      }
+
+      .cover-title {
+        font-size: 1.75rem;
+      }
+
+      .cover-hint {
+        font-size: 0.94rem;
+        margin-bottom: 18px;
+      }
+
+      .story-scroll {
+        overflow-y: visible;
+        max-height: none;
+        padding-right: 0;
+        gap: 12px;
+      }
+
+      .story-scroll p {
+        font-size: 1.02rem;
+        line-height: 1.62;
+      }
+
+      .controls {
+        margin-top: 14px;
+        gap: 10px;
+      }
+
+      .nav-btn {
+        flex: 1;
+        padding: 13px 16px;
+        font-size: 1rem;
+      }
+
+      .dots {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <h1>AQUÍ NO HAY MONTE</h1>
+    <div class="page-indicator" id="pageIndicator">Portada</div>
+  </header>
+
+  <main class="book-stage">
+    <div class="book" id="bookContainer">
+      <section class="page page-left">
+        <div class="illustration-frame">
+          <img id="sceneImage" src="1.jpeg" alt="Ilustración del cuento Aquí no hay monte" />
+        </div>
+      </section>
+
+      <section class="page page-right" id="rightPage"></section>
+    </div>
+  </main>
+
+  <nav class="controls" aria-label="Navegación del libro">
+    <button class="nav-btn" id="prevBtn" onclick="changeSpread(-1)">← Anterior</button>
+    <div class="dots" id="dotsContainer"></div>
+    <button class="nav-btn" id="nextBtn" onclick="changeSpread(1)">Siguiente →</button>
+  </nav>
+
+  <script>
+    const spreads = [
+      {
+        label: "Portada",
+        image: "1.jpeg",
+        alt: "Edelmiro y Mateuzinho caminando por el sendero",
+        isCover: true
+      },
+      {
+        label: "Página 1",
+        image: "1.jpeg",
+        alt: "Edelmiro y Mateuzinho saliendo juntos al caer la tarde",
+        paragraphs: [
+          "—E aí, Mateuzinho, vai dando prisa se você quer ver o pôr do sol.",
+          "—Já vou, só me espera que vou procurar o repelente por se tem mosquito no caminho.",
+          "—Você não vai precisar disso. Melhor pegar seus chinelos que já está ficando tarde.",
+          "—Como assim, Edelmiro? Não tem monte para onde vamos?",
+          "—Imagina, não, não tem monte. Você vai poder ver tudo, descobrir como é, diferente de lá."
+        ]
+      },
+      {
+        label: "Página 2",
+        image: "7.jpeg",
+        alt: "El viaje temprano desde el pago dejando atrás el monte cerrado",
+        paragraphs: [
+          "—Estou pronto. Vamos quando quiser.",
+          "—Como assim? Você não colocou chinelos? Olha que a terra ainda está quente.",
+          "—Já sabes, meu irmão, que gosto de andar assim, descalço. Melhor levo nas mãos.",
+          "Salieron juntos cuando el sol ya empezaba a bajar. Todo era raro para Mateuzinho desde que habían bajado del auto hacía un rato nomás. Habían partido bien temprano del pago, todavía de noche, dejando atrás el monte cerrado, las vacas y la tierra colorada de siempre. El viaje le pareció una eternidad, matizado con juegos de manos, adivinanzas y cabezazos de sueño en el asiento de atrás."
+        ]
+      },
+      {
+        label: "Página 3",
+        image: "8.jpeg",
+        alt: "Mateuzinho mirando con desconfianza los yuyos ralos al bajar del auto",
+        paragraphs: [
+          "El gurí miraba para todos lados con desconfianza, esperando que de atrás de cualquier yuyo saltara algún bicho o alguna víbora de las que conocía de memoria.",
+          "—Ah, tem mosca igual que lá, achei que aqui não tinha bicho.",
+          "—Mosca tem em todo canto, guri. Tu não tá te fazendo de delicado agora, não é?"
+        ]
+      },
+      {
+        label: "Página 4",
+        image: "2.jpeg",
+        alt: "Mateuzinho secándose el sudor y espantando moscas con las chinelas contra el pecho",
+        paragraphs: [
+          "Con un ademán impaciente, Mateuzinho espantó las moscas de un manotazo. Se pasó el dorso del brazo por la frente y arrugó la cara; el sudor le resbalaba por las mejillas y le ardía en los ojos y en las comisuras de los labios. Miró de reojo los yuyos ralos que asomaban en aquel suelo y apretó las chinelas con sus manitos contra el pecho.",
+          "—Aqui deve haver cobras, não é? Só que não encontro pedras onde elas possam se esconder.",
+          "—Fica tranquilo que eu vou na frente. Qualquer coisa eu te aviso."
+        ]
+      },
+      {
+        label: "Página 5",
+        image: "5.jpeg",
+        alt: "Mateuzinho agachado señalando el montículo de plumas y moscas en el sendero",
+        paragraphs: [
+          "Siguieron caminando en silencio. En una vuelta del sendero, Edelmiro llevó la vista atrás. Al no ver a su hermano, volvió sobre sus pasos con el corazón acelerado. A lo lejos lo divisó, agachado en cuclillas, con la cabeza gacha casi tocando el suelo.",
+          "—Tu que tá fazendo?",
+          "—Olha tu —dijo, señalando con su dedito un montículo de larvas y moscas, un tumulto de vísceras y plumas.",
+          "Un vaho nauseabundo envolvía toda la escena.",
+          "—Ai, Mateu! Deixa isso que vai pegar forte o cheiro desse bicho.",
+          "—Será? Você que diz? O caçador por que deixou o bicho aqui? Ou seria que estava doente? Ou morreu de fome? Ou...",
+          "—Para, para. Vamos seguir."
+        ]
+      },
+      {
+        label: "Página 6",
+        image: "3.jpeg",
+        alt: "Edelmiro poniéndole su sombrero grande a Mateuzinho",
+        paragraphs: [
+          "Observó a su hermano empapado de sudor.",
+          "—Tu não trouxe teu chapeuzinho?",
+          "Con un gesto rápido se sacó su sombrero y se lo hundió hasta las orejas, presionando la copa con las palmas para que le calzara firme y no se le escapara. Le dio unos leves toques en el hombro para continuar el camino."
+        ]
+      },
+      {
+        label: "Página 7",
+        image: "9.jpeg",
+        alt: "Edelmiro observando a su hermano caminar con el sombrero grande",
+        paragraphs: [
+          "A medida que avanzaban, el trayecto empezaba a pesarle en las piernas al pequeño. Edelmiro mantenía su paso largo y parejo, sin dar señales de fatiga, acostumbrado a caminar muchas horas sin chistar. Detrás suyo, en cambio, Mateuzinho comenzaba a quedarse rezagado; arrastraba los pies con desgano y el ala del sombrero le bailaba sobre los ojos con cada paso.",
+          "Al levantar la vista, el sendero parecía cortarse de golpe contra una loma alta y pelada de árboles que les tapaba todo lo que hubiera más allá. Mateuzinho se detuvo un instante, se acomodó la copa del sombrero con una mano y miró hacia arriba, calculando la subida con fastidio."
+        ]
+      },
+      {
+        label: "Página 8",
+        image: "10.jpeg",
+        alt: "Mateuzinho agotado con las manos en las rodillas a mitad de la subida",
+        paragraphs: [
+          "—Falta muito ainda, Edelmiro? Olha o tamanho desse morro na nossa frente.",
+          "Edelmiro apenas giró la cabeza, con una sonrisa tranquila dibujada en la cara curtida por el sol.",
+          "—Não é um morro, guri, é só uma subida. Vamos que já falta pouco.",
+          "Empezaron a trepar la cuesta en silencio, inclinados hacia adelante para ganarle a la pendiente. A los pocos metros, el esfuerzo se hizo sentir distinto: cada paso exigía más fuerza que en el sendero llano, como si el terreno cediera levemente bajo los talones y los obligara a afirmarse dos veces antes de avanzar."
+        ]
+      },
+      {
+        label: "Página 9",
+        image: "11.jpeg",
+        alt: "Mateuzinho deteniéndose al escuchar el rumor grave detrás de la loma",
+        paragraphs: [
+          "A mitad de la subida, Mateuzinho se detuvo a tomar aire, con las manos apoyadas en las rodillas y las chinelas apretadas bajo un brazo. Fue entonces cuando percibió un rumor grave y continuo detrás de la loma, como un trueno lejano que no terminaba nunca de apagarse.",
+          "—Você está ouvindo isso, Edelmiro? Parece trovão, mas o céu está limpo.",
+          "Edelmiro ya estaba unos pasos más arriba, recortado contra el cielo claro de la tarde, con la camisa flameándole en la espalda.",
+          "—Não é trovão, não. Vem cá, dá a mão que já estamos chegando."
+        ]
+      },
+      {
+        label: "Página 10",
+        image: "4.jpeg",
+        alt: "Edelmiro dándole la mano a Mateuzinho para vencer los últimos metros de la subida",
+        paragraphs: [
+          "Mateuzinho estiró el brazo y aferró con fuerza la mano callosa de su hermano mayor. Con un par de tirones firmes, Edelmiro lo ayudó a vencer los últimos metros de la pendiente, hasta que ambos quedaron parados en lo más alto de la loma.",
+          "De golpe, el mundo se abrió frente a ellos sin nada que lo atajara."
+        ]
+      },
+      {
+        label: "Página 11 — Final",
+        image: "6.jpeg",
+        alt: "Edelmiro y Mateuzinho de espaldas contemplando el mar al atardecer",
+        paragraphs: [
+          "El gurí se quedó quieto, con la boca entreabierta y las chinelas colgándole flojas de los dedos. Por primera vez en su vida no había montes, ni alambrados, ni barrancas que cortaran la vista: solo una extensión inmensa, azulada y en movimiento continuo, que iba a juntarse allá lejos con el borde mismo del cielo, donde el sol empezaba a hundirse.",
+          "—Edelmiro... —murmuró en un hilo de voz, sin animarse a pestañear—. E isso tudo... tem fim?",
+          "Edelmiro lo miró de costado con los ojos brillantes de ternura, le acomodó apenas el ala del sombrero sobre la frente y se quedó quieto a su lado, dejándolo mirar."
+        ]
+      }
+    ];
+
+    let currentIndex = 0;
+    const bookContainer = document.getElementById("bookContainer");
+    const sceneImage = document.getElementById("sceneImage");
+    const rightPage = document.getElementById("rightPage");
+    const pageIndicator = document.getElementById("pageIndicator");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const dotsContainer = document.getElementById("dotsContainer");
+
+    function buildDots() {
+      dotsContainer.innerHTML = "";
+      spreads.forEach((item, idx) => {
+        const dot = document.createElement("button");
+        dot.className = "dot" + (idx === currentIndex ? " active" : "");
+        dot.title = item.label;
+        dot.setAttribute("aria-label", "Ir a " + item.label);
+        dot.onclick = () => goToSpread(idx);
+        dotsContainer.appendChild(dot);
+      });
+    }
+
+    function triggerFlipAnimation(direction) {
+      const oldOverlay = bookContainer.querySelector(".flip-overlay");
+      if (oldOverlay) oldOverlay.remove();
+
+      const overlay = document.createElement("div");
+      overlay.className = "flip-overlay " + (direction > 0 ? "flip-next" : "flip-prev");
+      bookContainer.appendChild(overlay);
+      setTimeout(() => overlay.remove(), 580);
+    }
+
+    function renderSpread(direction = 0) {
+      const spread = spreads[currentIndex];
+
+      if (direction !== 0) {
+        triggerFlipAnimation(direction);
+      }
+
+      sceneImage.style.opacity = "0.35";
+      setTimeout(() => {
+        sceneImage.src = spread.image;
+        sceneImage.alt = spread.alt;
+        sceneImage.style.opacity = "1";
+      }, 140);
+
+      if (spread.isCover) {
+        rightPage.innerHTML = `
+          <div class="cover-right">
+            <span class="cover-badge">Cuento Ilustrado</span>
+            <h2 class="cover-title">AQUÍ NO HAY MONTE</h2>
+            <p class="cover-author">por Ernesto Medeiros</p>
+            <div class="cover-divider"></div>
+            <p class="cover-hint">Acompaña a Edelmiro y Mateuzinho en su caminata al caer la tarde.</p>
+            <button class="btn-start" onclick="changeSpread(1)">Abrir el libro →</button>
+          </div>
+        `;
+      } else {
+        const paragraphsHtml = spread.paragraphs
+          .map(text => {
+            const isDialogue = text.trim().startsWith("—");
+            return `<p class="${isDialogue ? "dialogue" : ""}">${text}</p>`;
+          })
+          .join("");
+
+        rightPage.innerHTML = `
+          <div class="story-scroll">
+            ${paragraphsHtml}
+          </div>
+          <div class="page-footer">
+            <span>Aquí no hay monte — Ernesto Medeiros</span>
+            <span>${spread.label} de ${spreads.length - 1}</span>
+          </div>
+        `;
+      }
+
+      pageIndicator.textContent = spread.label;
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === spreads.length - 1;
+      buildDots();
+
+      if (window.innerWidth <= 840 && direction !== 0) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function changeSpread(delta) {
+      const target = currentIndex + delta;
+      if (target >= 0 && target < spreads.length) {
+        currentIndex = target;
+        renderSpread(delta);
+      }
+    }
+
+    function goToSpread(index) {
+      if (index === currentIndex) return;
+      const delta = index > currentIndex ? 1 : -1;
+      currentIndex = index;
+      renderSpread(delta);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") changeSpread(1);
+      if (e.key === "ArrowLeft") changeSpread(-1);
+    });
+
+    let touchStartX = 0;
+    bookContainer.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    bookContainer.addEventListener("touchend", (e) => {
+      const touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 45) {
+        if (diff > 0) changeSpread(1);
+        else changeSpread(-1);
+      }
+    }, { passive: true });
+
+    renderSpread();
+  </script>
+</body>
+</html>
